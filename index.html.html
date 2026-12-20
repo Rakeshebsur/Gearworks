@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GearWorks Studio | Spur Gear Drive Designer</title>
+<meta name="claude:search" content="GearWorks Studio is an engineering web tool for designing spur gear drives. Pick single stage, double stage or compound reduction, enter material, module, teeth, power and speed, and get Lewis bending and Buckingham wear safety factors, a stage results table, charts and an exportable report, with an interactive rotating 3D model of the gear train in a transparent housing.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f5f8;--cd:#fff;--tx:#1f2a37;--mu:#64748b;--bd:#e2e8f0;--nav:#0f2742;--ac:#0d9488;--cp:#b45309;--ok:#15803d;--bad:#b91c1c;--in:#f8fafc;--vp:#e9eef4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141b;--cd:#161e28;--tx:#e5ebf2;--mu:#94a3b8;--bd:#263241;--nav:#0a1118;--ac:#2dd4bf;--cp:#f59e0b;--ok:#4ade80;--bad:#f87171;--in:#111923;--vp:#1a2431}}
+:root[data-theme="dark"]{--bg:#0e141b;--cd:#161e28;--tx:#e5ebf2;--mu:#94a3b8;--bd:#263241;--nav:#0a1118;--ac:#2dd4bf;--cp:#f59e0b;--ok:#4ade80;--bad:#f87171;--in:#111923;--vp:#1a2431}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select,input{font:inherit}
+.nav{background:var(--nav);color:#fff;display:flex;align-items:center;gap:20px;padding:0 24px;height:60px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-size:18px;letter-spacing:.2px}.logo b{font-weight:700}.logo span{font-weight:400;opacity:.7}
+.tabs{display:flex;gap:4px;flex:1}.tabs button{background:none;border:0;color:#cbd5e1;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:500}
+.tabs button.on{background:#ffffff1f;color:#fff}.tabs button:hover{color:#fff}
+.bt{background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:7px 12px;font-weight:600;font-size:12.5px;cursor:pointer}
+.nav .bt{background:var(--ac);border-color:var(--ac);color:#fff}
+.wrap{max-width:1360px;margin:0 auto;padding:20px 24px 40px;display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+.left{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:16px;box-shadow:0 1px 2px #0000000a}
+.card h3{margin:0 0 12px;font-size:13px;font-weight:700;color:var(--tx)}
+.vt{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap}.vt b{font-size:15px}.vt small{display:block;color:var(--mu);font-weight:400}
+.ctl{display:flex;gap:6px}
+#view{position:relative;height:430px;border-radius:8px;overflow:hidden;background:radial-gradient(circle at 50% 40%,var(--cd),var(--vp))}
+#cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.hint{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--mu)}
+.vd{padding:12px 16px;border-radius:10px;font-weight:600;border:1px solid;display:flex;gap:10px;align-items:center}
+.vd.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--cd));border-color:color-mix(in srgb,var(--ok) 40%,var(--bd))}
+.vd.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--cd));border-color:color-mix(in srgb,var(--bad) 40%,var(--bd))}
+.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.ch{height:210px;position:relative}
+.scr{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+th{text-align:right;color:var(--mu);font-weight:600;font-size:11.5px;padding:6px 8px;border-bottom:2px solid var(--bd);white-space:nowrap}td{text-align:right;padding:8px;border-bottom:1px solid var(--bd)}
+th:first-child,td:first-child{text-align:left}.p{color:var(--ok);font-weight:700}.f{color:var(--bad);font-weight:700}
+aside{position:sticky;top:12px}
+.sec{font-size:11px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:.8px;margin:16px 0 0;padding-top:10px;border-top:1px solid var(--bd)}.sec:first-child{margin-top:0;border:0;padding:0}
+label{display:block;font-size:12px;color:var(--mu);margin-top:9px}
+select,input{width:100%;margin-top:3px;padding:8px 9px;border-radius:6px;border:1px solid var(--bd);background:var(--in);color:var(--tx)}
+input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--ac) 50%,transparent);border-color:var(--ac)}input:disabled{opacity:.6}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.run{width:100%;margin-top:16px;padding:10px;border:0;border-radius:6px;background:var(--nav);color:#fff;font-weight:600;cursor:pointer}
+.kp{margin-top:16px;border-top:1px solid var(--bd);padding-top:6px}.kp div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--bd)}.kp span{color:var(--mu)}.kp b{font-variant-numeric:tabular-nums}
+#ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}#ov.on{display:flex}
+#ov>div{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:18px;max-width:640px;width:100%;max-height:88%;display:flex;flex-direction:column;gap:10px}
+#ov pre{overflow:auto;margin:0;font-size:12px;background:var(--in);padding:12px;border-radius:6px;white-space:pre-wrap}
+.hid{display:none!important}
+.sw{display:flex;gap:7px;align-items:center}.sw i{width:18px;height:18px;border-radius:50%;cursor:pointer;border:2px solid #ffffff66}.sw i.on{border-color:#fff;box-shadow:0 0 0 2px #ffffff55}
+.dw{max-width:1360px;margin:0 auto;padding:20px 24px 40px;display:flex;flex-direction:column;gap:16px}
+.hero{border-radius:12px;padding:28px;color:#fff;background:linear-gradient(120deg,var(--nav),var(--ac))}.hero h1{margin:0 0 4px;font-size:26px}.hero p{margin:0;opacity:.88}.hero .ctl{margin-top:16px;flex-wrap:wrap}.hero .bt{background:#ffffff26;border-color:#ffffff66;color:#fff}
+.kt{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.kt div{background:var(--cd);border:1px solid var(--bd);border-top:3px solid var(--ac);border-radius:10px;padding:12px}.kt small{display:block;color:var(--mu);font-size:11.5px}.kt b{font-size:19px;font-variant-numeric:tabular-nums}
+@media(max-width:1020px){.kt{grid-template-columns:repeat(2,1fr)}.wrap{grid-template-columns:1fr}aside{position:static;order:-1}.cg{grid-template-columns:1fr}.nav{height:auto;padding:10px 16px}}
+</style>
+</head>
+<body>
+<header class="nav">
+ <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5l1.6 2.4 2.8-.8.6 2.9 2.9.6-.8 2.8 2.4 1.6-2.4 1.6.8 2.8-2.9.6-.6 2.9-2.8-.8L12 21.5l-1.6-2.4-2.8.8-.6-2.9-2.9-.6.8-2.8L2.5 12l2.4-1.6-.8-2.8 2.9-.6.6-2.9 2.8.8z"/></svg><b>GearWorks</b><span>Studio</span></div>
+ <nav class="tabs" id="tabs"><button data-m="dash">Dashboard</button><button data-m="single">Single stage</button><button data-m="double">Double stage</button><button data-m="compound">Compound train</button></nav>
+ <span class="sw" id="sw"></span><button class="bt" id="md" title="Light or dark mode">◐</button><button class="bt" id="rb">Export report</button>
+</header>
+<div class="dw" id="dsh">
+ <div class="hero"><h1>Gear drive dashboard</h1><p>Live overview of your current design: strength, wear margins and what-if studies.</p>
+  <div class="ctl"><button class="bt" data-go="single">Open single stage</button><button class="bt" data-go="double">Open double stage</button><button class="bt" data-go="compound">Open compound train</button></div></div>
+ <div class="kt" id="kt"></div>
+ <div class="cg"><div class="card"><h3>Safety factor by material</h3><div class="ch"><canvas id="d1"></canvas></div></div><div class="card"><h3>Safety factor vs input power (kW)</h3><div class="ch"><canvas id="d2"></canvas></div></div><div class="card"><h3>Capacity utilisation (%)</h3><div class="ch"><canvas id="d3"></canvas></div></div></div>
+ <section class="card"><h3>Current design, stage-wise</h3><div class="scr"><table id="dt"></table></div></section>
+</div>
+<div class="wrap hid" id="studio">
+ <div class="left">
+  <section class="card"><div class="vt"><b id="ttl"></b><span class="ctl"><button class="bt" id="pp">Pause</button><button class="bt" id="hs">Hide housing</button><button class="bt" id="rv">Reset view</button></span></div>
+   <div id="view"><canvas id="cv"></canvas><div class="hint">Drag to rotate · scroll to zoom</div></div></section>
+  <div id="vd"></div>
+  <div class="cg">
+   <div class="card"><h3>Load vs capacity (N)</h3><div class="ch"><canvas id="c1"></canvas></div></div>
+   <div class="card"><h3>Safety margin vs overload</h3><div class="ch"><canvas id="c2"></canvas></div></div>
+   <div class="card"><h3>Safety factor by module</h3><div class="ch"><canvas id="c3"></canvas></div></div>
+  </div>
+  <section class="card"><h3>Stage-wise results</h3><div class="scr"><table id="tb"></table></div></section>
+ </div>
+ <aside class="card"><h3 style="font-size:15px">Design inputs</h3><div id="fm"></div><button class="run" id="go">Calculate</button><div class="kp" id="kp"></div></aside>
+</div>
+<div id="ov"><div><b>Design report</b><pre id="rt"></pre><span><button class="bt" id="dl">Download .txt</button> <button class="bt" id="cp">Copy</button> <button class="bt" id="cl">Close</button></span></div></div>
+<script>
+const $=s=>document.querySelector(s),f=(x,d=2)=>(+x).toFixed(d);
+const MATS={ci:["Cast iron FG260",90,220],c45:["Steel C45",140,200],al:["Alloy steel 40Ni2Cr1Mo28",255,350],br:["Phosphor bronze",84,100]};
+const MODS=[1,1.5,2,2.5,3,4,5,6,8,10];
+const sel=(id,l,o,d)=>`<label>${l}<select id="${id}">${Object.entries(o).map(([k,v])=>`<option value="${k}"${k==d?" selected":""}>${v}</option>`).join("")}</select></label>`;
+const num=(id,l,v,x="")=>`<label>${l}<input id="${id}" type="number" step="any" value="${v}" ${x}></label>`;
+const TT={single:["Single-stage reduction","One pinion and one gear"],double:["Double-stage reduction","Two stages in series, in-line layout"],compound:["Compound reduction train","Coaxial input and output shafts"]};
+let mode="single",CH={},last=null,paused=false,R,sc,cam,root,cen,hous,gears=[],camZ=30;
+
+function calc(p,m=p.m){
+ const st=p.mode=="single"?[[p.z1,p.z2]]:[[p.z1,p.z2],[p.z3,p.z4]],S=[],mt=MATS[p.mat],cs=p.ld*p.dc,K=.16*Math.pow(mt[2]/100,2)*p.pr;
+ const yf=z=>p.pa=="14.5"?.124-.684/z:p.pa=="20s"?.175-.841/z:.154-.912/z;
+ let N=p.N,P=p.P*1000;
+ st.forEach(([a,b],i)=>{const T=P*60/(2*Math.PI*N)*1000,d1=m*a,v=Math.PI*d1*N/60000,Cv=p.q/(p.q+v),Ft=2*T/d1,Fd=Ft*cs/Cv,bw=10*m,y=yf(a),
+  Wp=mt[1]*bw*Math.PI*m*y,Fw=d1*bw*2*b/(a+b)*K;
+  S.push({i,a,b,N,P,T,v,Cv,Ft,Fd,Wp,Fw,bw,y,fb:Wp/Fd,fw:Fw/Fd,str:Fd/(bw*Math.PI*m*y),C:m*(a+b)/2});N=N*a/b;P*=.98});
+ return{S,N,P,To:P*60/(2*Math.PI*N),mn:Math.min(...S.map(s=>Math.min(s.fb,s.fw)))};
+}
+function read(){
+ const g=id=>$("#"+id)?$("#"+id).value:null,p={mode,mat:g("mat"),pr:+g("pr"),ld:+g("ld"),dc:+g("dc"),pa:g("pa"),q:+g("q"),m:+g("m"),P:+g("P"),N:+g("N"),z1:Math.round(g("z1")),z2:Math.round(g("z2"))};
+ if(mode!="single"){p.z3=Math.round(g("z3"));p.z4=mode=="compound"?p.z1+p.z2-p.z3:Math.round(g("z4"));if(mode=="compound")$("#z4").value=p.z4}
+ const v=[p.P,p.N,p.z1,p.z2,p.z3??12,p.z4??12];
+ return v.some(x=>!isFinite(x)||x<=0)||[p.z1,p.z2,p.z3??12,p.z4??12].some(z=>z<12)?null:p;
+}
+function ui(m){
+ mode=m;document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.m==m));
+ $("#ttl").innerHTML=`${TT[m][0]}<small>${TT[m][1]}</small>`;
+ const mo=Object.fromEntries(MODS.map(x=>[x,x+" mm"])),mat=Object.fromEntries(Object.entries(MATS).map(([k,v])=>[k,`${v[0]} (${v[1]} MPa)`]));
+ let h=`<div class="sec">Material &amp; service</div>`+sel("mat","Gear material",mat,"c45")+sel("pr","Contact pair",{"1":"Steel on steel","0.85":"Steel on cast iron","0.65":"Steel on bronze"},"1")
+ +sel("ld","Load character",{"1":"Uniform","1.25":"Light shock","1.5":"Medium shock","1.75":"Heavy shock"},"1.5")+sel("dc","Duty cycle",{"0.9":"Up to 3 h/day","1":"8 to 10 h/day","1.2":"24 h/day"},"1")
+ +`<div class="sec">Geometry</div>`+sel("pa","Tooth profile",{"20":"20° full depth","14.5":"14.5° full depth","20s":"20° stub"},"20")+sel("q","Manufacturing grade",{"6":"Class I (0.01 mm)","4.5":"Class II (0.03 mm)","3.05":"Class III (0.06 mm)"},"4.5")
+ +sel("m","Module (m)",mo,3)+`<div class="r2">${num("z1","Pinion Z1",20)}${num("z2","Gear Z2",50)}`;
+ if(m!="single")h+=num("z3","Pinion Z3",20)+num("z4","Gear Z4",m=="compound"?50:40,m=="compound"?"disabled":"");
+ h+=`</div><div class="sec">Operating point</div><div class="r2">${num("P","Power (kW)",15)}${num("N","Input (rpm)",1200)}</div>`;
+ $("#fm").innerHTML=h;run();
+}
+function chart(id,cfg){CH[id]&&CH[id].destroy();CH[id]=new Chart($("#"+id),cfg)}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function ax(){const t=css("--mu"),g=css("--bd");return{x:{ticks:{color:t},grid:{display:false}},y:{ticks:{color:t},grid:{color:g},beginAtZero:true}}}
+function run(){
+ const p=read();
+ if(!p){$("#vd").innerHTML='<div class="vd bad">Enter positive values. Every gear needs at least 12 teeth (compound: Z3 must be less than Z1 + Z2 − 12).</div>';return}
+ const r=calc(p),w=r.S.reduce((a,s)=>Math.min(s.fb,s.fw)<Math.min(a.fb,a.fw)?s:a),ok=r.mn>=1,mxs=Math.max(...r.S.map(s=>s.str));last={p,r};
+ $("#vd").innerHTML=`<div class="vd ${ok?"ok":"bad"}">${ok?"✔ Design is adequate":"✖ Design is inadequate"}<span style="font-weight:400;color:var(--tx)">Minimum safety factor ${f(r.mn)}${ok?"":" · increase the module or select a stronger material"}</span></div>`;
+ const tot=p.mode=="single"?p.z2/p.z1:p.z2/p.z1*p.z4/p.z3;
+ $("#kp").innerHTML=[["Overall ratio",f(tot,2)+" : 1"],["Output speed",f(r.N,0)+" rpm"],["Output torque",f(r.To,0)+" N·m"],["Peak tooth stress",f(mxs,0)+" MPa"],["Bending safety factor",f(Math.min(...r.S.map(s=>s.fb)))],["Wear safety factor",f(Math.min(...r.S.map(s=>s.fw)))],["Face width",f(10*p.m,0)+" mm"]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("");
+ $("#tb").innerHTML=`<tr><th>Stage</th><th>Teeth</th><th>v (m/s)</th><th>Ft (N)</th><th>Fd (N)</th><th>Wp (N)</th><th>Fw (N)</th><th>σ (MPa)</th><th>FOS bend</th><th>FOS wear</th></tr>`+r.S.map(s=>`<tr><td>${s.i+1}</td><td>${s.a} / ${s.b}</td><td>${f(s.v)}</td><td>${f(s.Ft,0)}</td><td>${f(s.Fd,0)}</td><td>${f(s.Wp,0)}</td><td>${f(s.Fw,0)}</td><td>${f(s.str,0)}</td><td class="${s.fb>=1?"p":"f"}">${f(s.fb)}</td><td class="${s.fw>=1?"p":"f"}">${f(s.fw)}</td></tr>`).join("");
+ const o=ax(),ac=css("--ac"),cp=css("--cp"),bad=css("--bad"),okc=css("--ok");
+ chart("c1",{type:"bar",data:{labels:["Tangential","Dynamic","Beam limit","Wear limit"],datasets:[{data:[w.Ft,w.Fd,w.Wp,w.Fw],backgroundColor:[css("--mu"),cp,ac,"#6366f1"],borderRadius:4}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{...o.y,grid:{color:css("--bd")}},y:{ticks:{color:css("--mu")},grid:{display:false}}}}});
+ const L=[50,75,100,125,150,175,200];
+ chart("c2",{type:"line",data:{labels:L.map(x=>x+"%"),datasets:[{label:"Safety factor",data:L.map(x=>r.mn*100/x),borderColor:ac,backgroundColor:ac+"22",fill:true,tension:.25,pointRadius:3},{label:"Limit = 1",data:L.map(()=>1),borderColor:bad,borderDash:[6,4],pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:css("--mu"),boxWidth:12}}},scales:o}});
+ const ms=MODS.slice(0,8),fv=ms.map(x=>calc(p,x).mn);
+ chart("c3",{type:"bar",data:{labels:ms,datasets:[{data:fv,backgroundColor:fv.map(v=>v>=1?okc:bad),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:o}});
+ build3D(p,r);
+}
+/* ---------- 3D ---------- */
+function init3(){
+ const cv=$("#cv");R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});sc=new THREE.Scene();cam=new THREE.PerspectiveCamera(40,1,.1,2000);
+ sc.add(new THREE.AmbientLight(0xffffff,.7));const d=new THREE.DirectionalLight(0xffffff,.9);d.position.set(6,10,12);sc.add(d);
+ root=new THREE.Group();root.rotation.set(-.8,.3,0);sc.add(root);
+ let dn=false,px=0,py=0;
+ cv.onpointerdown=e=>{dn=true;px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId)};cv.onpointerup=()=>dn=false;
+ cv.onpointermove=e=>{if(!dn)return;root.rotation.y+=(e.clientX-px)*.008;root.rotation.x+=(e.clientY-py)*.008;px=e.clientX;py=e.clientY};
+ cv.onwheel=e=>{e.preventDefault();cam.position.multiplyScalar(e.deltaY>0?1.07:.93)};
+ new ResizeObserver(rs).observe($("#view"));
+ let th=0,t0=0;
+ (function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-t0)/1000||0,.1);t0=t;if(!gears.length)return;
+  if(!paused)th+=dt*1.2;gears.forEach(g=>g.o.rotation.z=g.k*th);R.render(sc,cam)})(0);
+}
+function rs(){if(!R)return;const v=$("#view"),w=v.clientWidth,h=v.clientHeight;if(w&&h){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}}
+function mkGear(z,m,bw,ph,col,sr){
+ const U=.05,ra=(m*z/2+m)*U,rf=(m*z/2-1.25*m)*U,s=2*Math.PI/z,sh=new THREE.Shape();let fi=true;
+ for(let k=0;k<z;k++){const t=ph+k*s;[[rf,-.34],[ra,-.15],[ra,.15],[rf,.34],[rf,.5]].forEach(([r,u])=>{const x=r*Math.cos(t+u*s),y=r*Math.sin(t+u*s);fi?sh.moveTo(x,y):sh.lineTo(x,y);fi=false})}
+ const h=new THREE.Path();h.absarc(0,0,sr,0,6.2832,true);sh.holes.push(h);
+ if(z>=30)for(let k=0;k<5;k++){const q=new THREE.Path(),a=k*1.2566;q.absarc(rf*.6*Math.cos(a),rf*.6*Math.sin(a),rf*.14,0,6.2832,true);sh.holes.push(q)}
+ const g=new THREE.ExtrudeGeometry(sh,{depth:bw,bevelEnabled:false});g.translate(0,0,-bw/2);
+ return new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,metalness:.6,roughness:.35}));
+}
+function build3D(p,res){
+ while(root.children.length)root.remove(root.children[0]);gears=[];cen=new THREE.Group();root.add(cen);
+ const U=.05,m=p.m,S=res.S,bw=10*m*U,zo=bw*1.35,C1=S[0].C*U,C2=S[1]?S[1].C*U:0,rd=z=>(m*z/2+m)*U,PI=Math.PI;
+ const L=[{z:p.z1,x:0,zo:0,ph:0,k:1},{z:p.z2,x:C1,zo:0,ph:PI+PI/p.z2,k:-p.z1/p.z2}];
+ if(S[1]){const k2=L[1].k,k4=k2*-p.z3/p.z4;
+  if(p.mode=="double")L.push({z:p.z3,x:C1,zo,ph:0,k:k2},{z:p.z4,x:C1+C2,zo,ph:PI+PI/p.z4,k:k4});
+  else L.push({z:p.z3,x:C1,zo,ph:PI,k:k2},{z:p.z4,x:0,zo,ph:PI/p.z4,k:k4})}
+ const sr=Math.max(.3,(m*Math.min(...L.map(g=>g.z))/2-1.25*m)*U*.3),cols=[0x4f7396,0x8794a3,0xb7773a,0x5d8a7a];
+ L.forEach((g,i)=>{const o=new THREE.Group();o.position.set(g.x,0,g.zo);
+  const c=new THREE.Color(cols[i]).lerp(new THREE.Color(0xdc2626),i==0&&res.mn<1?.55:0);
+  o.add(mkGear(g.z,m,bw,g.ph,c,sr));cen.add(o);gears.push({o,k:g.k})});
+ const ax={};L.forEach(g=>{(ax[g.x]=ax[g.x]||[]).push(g.zo)});
+ Object.entries(ax).forEach(([x,zs])=>{const a=Math.min(...zs)-bw*.9,b=Math.max(...zs)+bw*.9,mat=new THREE.MeshStandardMaterial({color:0x2b3440,metalness:.7,roughness:.35});
+  const sh=new THREE.Mesh(new THREE.CylinderGeometry(sr*.97,sr*.97,b-a,24),mat);sh.rotation.x=PI/2;sh.position.set(+x,0,(a+b)/2);cen.add(sh);
+  [a,b].forEach(z=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(sr*1.9,sr*1.9,.3,24),mat);c.rotation.x=PI/2;c.position.set(+x,0,z);cen.add(c)})});
+ const pad=1.4,x0=Math.min(...L.map(g=>g.x-rd(g.z)))-pad,x1=Math.max(...L.map(g=>g.x+rd(g.z)))+pad,rm=Math.max(...L.map(g=>rd(g.z)))+pad,
+  z0=-bw/2-bw*.9-.3,z1=(S[1]?zo:0)+bw*.9+.3,box=new THREE.BoxGeometry(x1-x0,2*rm,z1-z0);
+ hous=new THREE.Group();
+ const hs=new THREE.Mesh(box,new THREE.MeshPhysicalMaterial({color:0x7aa7d9,transparent:true,opacity:.09,side:THREE.DoubleSide,depthWrite:false}));
+ const ed=new THREE.LineSegments(new THREE.EdgesGeometry(box),new THREE.LineBasicMaterial({color:0x5b8fc7,transparent:true,opacity:.6}));
+ hous.add(hs,ed);hous.position.set((x0+x1)/2,0,(z0+z1)/2);cen.add(hous);
+ cen.position.set(-hous.position.x,0,-hous.position.z);
+ camZ=Math.max(x1-x0,2*rm,z1-z0)*1.5;cam.position.set(0,0,camZ);cam.lookAt(0,0,0);
+}
+/* ---------- report & controls ---------- */
+function report(){
+ if(!last)return"";const{p,r}=last,mt=MATS[p.mat];
+ let t=`GEARWORKS STUDIO - DESIGN REPORT\nConfiguration: ${TT[p.mode][0]}\n\nINPUTS\nMaterial: ${mt[0]} (allowable ${mt[1]} MPa)\nModule: ${p.m} mm, profile ${p.pa}, power ${p.P} kW at ${p.N} rpm\nService factor Cs = load ${p.ld} x duty ${p.dc}\nTeeth: ${[p.z1,p.z2,p.z3,p.z4].filter(Boolean).join(" / ")}\n`;
+ r.S.forEach(s=>t+=`\nSTAGE ${s.i+1} (${s.a}/${s.b} teeth)\n Input ${f(s.N,1)} rpm, torque ${f(s.T/1000,1)} N·m, v = ${f(s.v)} m/s, face width ${f(s.bw)} mm, centre distance ${f(s.C)} mm\n Ft = ${f(s.Ft,0)} N, Fd = ${f(s.Fd,0)} N (Cv = ${f(s.Cv,3)})\n Beam limit Wp = ${f(s.Wp,0)} N, FOS ${f(s.fb)}\n Wear limit Fw = ${f(s.Fw,0)} N, FOS ${f(s.fw)}\n Lewis tooth stress ${f(s.str,1)} MPa\n`);
+ return t+`\nOutput: ${f(r.N,1)} rpm, ${f(r.To,0)} N·m\nVERDICT: ${r.mn>=1?"ADEQUATE":"INADEQUATE"} (minimum FOS ${f(r.mn)})\n`;
+}
+$("#rb").onclick=()=>{$("#rt").textContent=report();$("#ov").classList.add("on")};
+$("#cl").onclick=()=>$("#ov").classList.remove("on");
+$("#cp").onclick=()=>{try{navigator.clipboard.writeText($("#rt").textContent)}catch(e){const r=document.createRange();r.selectNodeContents($("#rt"));getSelection().removeAllRanges();getSelection().addRange(r)}};
+$("#dl").onclick=()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("#rt").textContent],{type:"text/plain"}));a.download="gearworks_report.txt";a.click()}catch(e){}};
+$("#pp").onclick=e=>{paused=!paused;e.target.textContent=paused?"Play":"Pause"};
+$("#hs").onclick=e=>{hous.visible=!hous.visible;e.target.textContent=hous.visible?"Hide housing":"Show housing"};
+$("#rv").onclick=()=>{root.rotation.set(-.8,.3,0);cam.position.set(0,0,camZ)};
+function show(m){const d=m=="dash";$("#dsh").classList.toggle("hid",!d);$("#studio").classList.toggle("hid",d);if(d){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.m=="dash"));dash()}else ui(m)}
+function dash(){
+ if(!last)return;const{p,r}=last,o=ax(),ac=css("--ac"),bad=css("--bad"),okc=css("--ok"),mu=css("--mu"),tot=p.mode=="single"?p.z2/p.z1:p.z2/p.z1*p.z4/p.z3,mxs=Math.max(...r.S.map(s=>s.str));
+ $("#kt").innerHTML=[["Configuration",TT[p.mode][0].split(" ")[0]],["Overall ratio",f(tot,2)+" : 1"],["Output speed",f(r.N,0)+" rpm"],["Output torque",f(r.To,0)+" N·m"],["Min safety factor",f(r.mn)],["Peak stress",f(mxs,0)+" MPa"]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join("");
+ $("#dt").innerHTML=$("#tb").innerHTML;
+ const mk=Object.keys(MATS),mv=mk.map(k=>calc({...p,mat:k}).mn);
+ chart("d1",{type:"bar",data:{labels:mk.map(k=>MATS[k][0].split(" ").slice(0,2).join(" ")),datasets:[{data:mv,backgroundColor:mv.map(v=>v>=1?okc:bad),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:o}});
+ const pw=[5,10,15,20,25,30,40],pv=pw.map(x=>calc({...p,P:x}).mn);
+ chart("d2",{type:"line",data:{labels:pw,datasets:[{label:"Safety factor",data:pv,borderColor:ac,backgroundColor:ac+"22",fill:true,tension:.25},{label:"Limit = 1",data:pw.map(()=>1),borderColor:bad,borderDash:[6,4],pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:mu,boxWidth:12}}},scales:o}});
+ const ul=r.S.flatMap(s=>[[`Stage ${s.i+1} bending`,s.Fd/s.Wp*100],[`Stage ${s.i+1} wear`,s.Fd/s.Fw*100]]);
+ chart("d3",{type:"bar",data:{labels:ul.map(x=>x[0]),datasets:[{data:ul.map(x=>x[1]),backgroundColor:ul.map(x=>x[1]>100?bad:ac),borderRadius:4}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:mu},grid:{color:css("--bd")},beginAtZero:true},y:{ticks:{color:mu},grid:{display:false}}}}});
+}
+const TH=[["#0f2742","#0d9488","#b45309"],["#1e1b4b","#6366f1","#d97706"],["#14352a","#16a34a","#b45309"],["#3b1d0e","#ea580c","#0d9488"],["#3f0d1d","#e11d48","#0369a1"]];
+function redraw(){run();if(!$("#dsh").classList.contains("hid"))dash()}
+function setTh(i){const[n,a,c]=TH[i],s=document.documentElement.style;s.setProperty("--nav",n);s.setProperty("--ac",a);s.setProperty("--cp",c);document.querySelectorAll("#sw i").forEach((e,j)=>e.classList.toggle("on",j==i));try{localStorage.setItem("gwth",i)}catch(e){}if(last)redraw()}
+$("#sw").innerHTML=TH.map((t,i)=>`<i style="background:${t[1]}" data-i="${i}" title="Theme colour"></i>`).join("");
+$("#sw").onclick=e=>{if(e.target.dataset.i)setTh(+e.target.dataset.i)};
+$("#md").onclick=()=>{const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dk?"light":"dark";try{localStorage.setItem("gwmd",d.dataset.theme)}catch(e){}redraw()};
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>show(b.dataset.m));
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.go));
+$("#go").onclick=run;$("#fm").onchange=run;
+let ti=0;try{ti=+localStorage.getItem("gwth")||0;const m=localStorage.getItem("gwmd");if(m)document.documentElement.dataset.theme=m}catch(e){}
+init3();rs();ui("single");setTh(ti);show("dash");
+</script>
+</body>
+</html>
